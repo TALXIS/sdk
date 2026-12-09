@@ -15,6 +15,11 @@ public class PostProcessImportConfig : Task
 
     public string CmtDataFileName { get; set; } = "";
 
+    /// <summary>
+    /// CMT zip name this build would produce; cleared from the config when no CMT package is found any more.
+    /// </summary>
+    public string StaleCmtDataFileName { get; set; } = "";
+
     public string CsprojPath { get; set; } = "";
 
     public bool CreateSkeletonIfMissing { get; set; }
@@ -335,10 +340,24 @@ public class PostProcessImportConfig : Task
     {
         var cmtFileName = (CmtDataFileName ?? "").Trim();
         if (string.IsNullOrWhiteSpace(cmtFileName))
+        {
+            ClearStaleCmtDataImportFile(root);
             return;
+        }
 
         root.SetAttribute("crmmigdataimportfile", cmtFileName);
         Log.LogMessage(MessageImportance.Normal,
             $"Set crmmigdataimportfile='{cmtFileName}' on configdatastorage.");
+    }
+
+    private void ClearStaleCmtDataImportFile(XmlElement root)
+    {
+        var staleFileName = (StaleCmtDataFileName ?? "").Trim();
+        if (staleFileName.Length == 0) return;
+        if (!string.Equals(root.GetAttribute("crmmigdataimportfile"), staleFileName, StringComparison.OrdinalIgnoreCase)) return;
+
+        root.SetAttribute("crmmigdataimportfile", "");
+        Log.LogMessage(MessageImportance.Normal,
+            $"Cleared crmmigdataimportfile='{staleFileName}': no CMT package to import.");
     }
 }

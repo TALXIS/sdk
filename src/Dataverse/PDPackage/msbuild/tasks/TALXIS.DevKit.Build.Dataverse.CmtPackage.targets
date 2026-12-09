@@ -89,6 +89,18 @@
       <_CmtPackageDirs Remove="@(_CmtPackageDirs)" Condition="$([System.String]::Copy(';$(_ExcludedCmtPackagesNormalized);').Contains(';%(PackageNameLower);'))" />
     </ItemGroup>
 
+    <!-- CMT rejects a schema without any <entity> at import, so such stub folders are not packaged. -->
+    <ItemGroup>
+      <_CmtPackageDirs>
+        <HasEntities>$([System.Text.RegularExpressions.Regex]::IsMatch($([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)','%(Identity)','data_schema.xml')))), '&lt;!--[\s\S]*?--&gt;', '')), '&lt;entity[\s/&gt;]'))</HasEntities>
+      </_CmtPackageDirs>
+      <_CmtPackageDirsWithoutEntities Include="@(_CmtPackageDirs)" Condition="'%(_CmtPackageDirs.HasEntities)'!='true'" />
+      <_CmtPackageDirs Remove="@(_CmtPackageDirsWithoutEntities)" />
+    </ItemGroup>
+
+    <Warning Text="Skipping Cmt package '%(_CmtPackageDirsWithoutEntities.Identity)': data_schema.xml has no &lt;entity&gt; element."
+      Condition="'@(_CmtPackageDirsWithoutEntities)'!=''" />
+
     <Message Text="Detected Cmt packages: @(_CmtPackageDirs)" Importance="High"
       Condition="'@(_CmtPackageDirs)'!=''" />
     <Message Text="No Cmt packages found under $(CmtPackageSearchRoot)" Importance="Low"
