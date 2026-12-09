@@ -184,7 +184,10 @@ public class PostProcessImportConfig : Task
             return;
         }
 
-        var orderedNames = ReadReferenceOrderFromCsproj(csproj);
+        var zipNamesByProject = ZipNamesByReferencedProject();
+        var orderedNames = ReadReferenceOrderFromCsproj(csproj)
+            .Select(name => zipNamesByProject.TryGetValue(name, out var zipName) ? zipName : name)
+            .ToList();
         if (orderedNames.Count == 0)
             return;
 
@@ -214,7 +217,7 @@ public class PostProcessImportConfig : Task
         if (bundles.Count == 0)
             return;
 
-        var ordered = bundles
+        var ranked = bundles
             .Select((b, idx) => new
             {
                 Bundle = b,
@@ -223,8 +226,16 @@ public class PostProcessImportConfig : Task
             })
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.OriginalIndex)
-            .Select(x => x.Bundle)
             .ToList();
+
+        foreach (var unmatched in ranked.Where(x => x.Rank == int.MaxValue))
+        {
+            Log.LogWarning(
+                $"Solution '{unmatched.Bundle.Element.GetAttribute("solutionpackagefilename")}' matches no PackageReference or " +
+                "ProjectReference of the package, so it is imported after all referenced solutions.");
+        }
+
+        var ordered = ranked.Select(x => x.Bundle).ToList();
 
         bool alreadyOrdered = true;
         for (int i = 0; i < bundles.Count; i++)
@@ -277,31 +288,37 @@ public class PostProcessImportConfig : Task
         }
     }
 
+    // A solution project may name its zip differently from its csproj (SolutionPackageZipFilePath), so reference
+    // names are translated to the zip each referenced project actually produced.
+    private Dictionary<string, string> ZipNamesByReferencedProject()
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var solution in Solutions ?? Array.Empty<ITaskItem>())
+        {
+            var project = solution.GetMetadata("MSBuildSourceProjectFile");
+            if (string.IsNullOrWhiteSpace(project)) continue;
+
+            result[Path.GetFileNameWithoutExtension(project)] = Path.GetFileNameWithoutExtension(solution.ItemSpec);
+        }
+        return result;
+    }
+
     private static int RankConfigSolutionFile(XmlElement node, List<string> orderedNames)
     {
-        var unique = ExtractUniqueName(node);
-        if (string.IsNullOrWhiteSpace(unique))
-            return int.MaxValue;
+        var names = new[]
+            {
+                node.GetAttribute("solutionpackageuniquename"),
+                Path.GetFileNameWithoutExtension(node.GetAttribute("solutionpackagefilename")),
+            }
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .ToList();
 
         for (int i = 0; i < orderedNames.Count; i++)
         {
-            if (string.Equals(orderedNames[i], unique, StringComparison.OrdinalIgnoreCase))
+            if (names.Any(name => string.Equals(orderedNames[i], name, StringComparison.OrdinalIgnoreCase)))
                 return i;
         }
         return int.MaxValue;
-    }
-
-    private static string ExtractUniqueName(XmlElement configSolutionFile)
-    {
-        var unique = configSolutionFile.GetAttribute("solutionpackageuniquename");
-        if (!string.IsNullOrWhiteSpace(unique))
-            return unique;
-
-        var filename = configSolutionFile.GetAttribute("solutionpackagefilename");
-        if (!string.IsNullOrWhiteSpace(filename))
-            return Path.GetFileNameWithoutExtension(filename);
-
-        return "";
     }
 
     private static List<string> ReadReferenceOrderFromCsproj(string csprojPath)
