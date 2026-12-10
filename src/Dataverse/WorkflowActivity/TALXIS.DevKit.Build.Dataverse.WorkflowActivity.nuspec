@@ -9,11 +9,11 @@
     <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
     <icon>package-icon.png</icon>
     <readme>README.md</readme>
-    <projectUrl>https://github.com/TALXIS/tools-devkit-build</projectUrl>
+    <projectUrl>https://github.com/TALXIS/sdk</projectUrl>
     <description>Dataverse MSBuild WorkflowActivity</description>
-    <releaseNotes>https://github.com/TALXIS/tools-devkit-build/releases</releaseNotes>
+    <releaseNotes>https://github.com/TALXIS/sdk/releases</releaseNotes>
     <copyright>2025 NETWORG</copyright>
-    <repository type="git" url="https://github.com/TALXIS/tools-devkit-build" branch="master" />
+    <repository type="git" url="https://github.com/TALXIS/sdk" branch="master" />
     <dependencies>
       <dependency id="Microsoft.PowerApps.MSBuild.Plugin" version="$MicrosoftPowerAppsTargetsVersion$" />
       <dependency id="Microsoft.CrmSdk.CoreAssemblies" version="[9.0.2.60]" />

@@ -3,14 +3,7 @@
 [![NuGet Version](https://img.shields.io/nuget/v/TALXIS.DevKit.Build.Dataverse.Tasks)](https://www.nuget.org/packages/TALXIS.DevKit.Build.Dataverse.Tasks)
 
 
-> [!WARNING]
-> This project is currently in a development phase and not ready for production use.
-> While we actively use these tools internally, our aim is to share and collaborate with the broader community to refine and enhance their capabilities.
-> We are in the process of gradually open-sourcing the code, removing internal dependencies to make it universally applicable.
-> At this stage, it serves as a source of inspiration and a basis for collaboration.
-> We welcome feedback, suggestions, and contributions through pull requests.
-
-If wish to use this project for your team, please contact us at hello@networg.com for a personalized onboarding experience and customization to meet your specific needs.
+> **Status: Preview.** We use these tools on customer projects every day. Expect changes between releases, and pin a version. For onboarding or support, contact hello@networg.com.
 
 > [!CAUTION]
 > Only modify the source code if you use standard platform customization capabilities.

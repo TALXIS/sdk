@@ -43,11 +43,11 @@
 
         <PackageIcon>package-icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/TALXIS/tools-devkit-build</PackageProjectUrl>
+        <PackageProjectUrl>https://github.com/TALXIS/sdk</PackageProjectUrl>
         <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReleaseNotes>https://github.com/TALXIS/tools-devkit-build/releases</PackageReleaseNotes>
-        <RepositoryUrl>https://github.com/TALXIS/tools-devkit-build</RepositoryUrl>
+        <PackageReleaseNotes>https://github.com/TALXIS/sdk/releases</PackageReleaseNotes>
+        <RepositoryUrl>https://github.com/TALXIS/sdk</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
     </PropertyGroup>
     <ItemGroup>
