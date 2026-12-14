@@ -345,7 +345,8 @@ public class PostProcessImportConfig : Task
                 }
                 else if (string.Equals(el.LocalName, "ProjectReference", StringComparison.OrdinalIgnoreCase))
                 {
-                    result.Add(Path.GetFileNameWithoutExtension(include));
+                    // csproj paths use backslashes, which Path does not treat as separators on Linux.
+                    result.Add(Path.GetFileNameWithoutExtension(include.Replace('\\', '/')));
                 }
             }
         }
