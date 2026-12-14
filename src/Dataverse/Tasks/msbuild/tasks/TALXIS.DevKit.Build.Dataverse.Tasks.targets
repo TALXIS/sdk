@@ -18,6 +18,7 @@
     <UsingTask TaskName="ApplyVersionNumber" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
     <UsingTask TaskName="ApplyPcfVersionNumber" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
     <UsingTask TaskName="ApplyPluginVersionNumberInSolution" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
+    <UsingTask TaskName="AlignPluginAssemblyDataXmlFileNames" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
     <UsingTask TaskName="InvokeSolutionPackager" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
     <UsingTask TaskName="ValidateXmlFiles" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
     <UsingTask TaskName="ValidateJsonFiles" AssemblyFile="$(TasksAssembly)" Runtime="NET" />
