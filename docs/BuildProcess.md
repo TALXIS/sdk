@@ -105,7 +105,7 @@ Main hooks added by the package:
 | `_PrepareSolutionContentBeforeProcessCds` | `BeforeTargets="ProcessCdsProjectReferencesOutputs"` | Calls a placeholder `ApplyPluginVersionNumberInSolution` target after `CopyCdsSolutionContent`. |
 | `_ApplySolutionVersionAfterProcessCds` | `AfterTargets="ProcessCdsProjectReferencesOutputs"` | Runs `GenerateVersionNumber` and `ApplyVersionNumber` for the solution content. |
 | `_EnsureCustomizationNodesBeforePackage` | `AfterTargets="ProcessCdsProjectReferencesOutputs"` / `BeforeTargets="PowerAppsPackage"` | Ensures required nodes exist in `Customizations.xml`. |
-| `_ValidateDuplicateGuidsBeforePackage` | `AfterTargets="ProcessCdsProjectReferencesOutputs"` / `BeforeTargets="PowerAppsPackage"` | Runs duplicate-GUID validation unless opted out. |
+| `_ValidateSolutionBeforePackage` | `AfterTargets="ProcessCdsProjectReferencesOutputs"` / `BeforeTargets="PowerAppsPackage"` | Runs `ValidateSolution` (schemas, duplicate GUIDs, model and manifest rules) unless opted out. |
 | `_ValidateQuickFindViewsBeforePackage` | `AfterTargets="ProcessCdsProjectReferencesOutputs"` / `BeforeTargets="PowerAppsPackage"` | Runs Quick Find validation unless opted out. |
 | `ProcessCdsProjectReferencesOutputs` | `BeforeTargets="PowerAppsPackage"` | Overrides the PAC-stage handling of project-reference outputs. |
 | `PowerAppsPackage` | `AfterTargets="AfterBuild"` | Packs the prepared metadata directory into the final solution zip with `InvokeSolutionPackager`. |
