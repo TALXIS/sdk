@@ -69,6 +69,7 @@
       ImportConfigPath="$(_GeneratedPdImportConfig)"
       Solutions="@(_AnnotatedSolution)"
       CmtDataFileName="$(_CmtDataZipFileNameForImportConfig)"
+      StaleCmtDataFileName="$(CmtMetadataZipFileName)"
       CsprojPath="$(MSBuildProjectFullPath)" />
   </Target>
 </Project>

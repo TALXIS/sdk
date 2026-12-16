@@ -115,7 +115,8 @@
           AfterTargets="ComputeResolvedFilesToPublishList"
           DependsOnTargets="_PrepareCmtMetadataBeforePublish"
           Condition="'$(CmtMetadataZipFile)'!='' and Exists('$(CmtMetadataZipFile)')">
-    <ItemGroup>
+    <!-- A zip left over from an earlier build must not ship once no package is discovered. -->
+    <ItemGroup Condition="'@(_CmtPackageDirs)'!=''">
       <ResolvedFileToPublish Include="$(CmtMetadataZipFile)">
         <RelativePath>$(PdAssetsTargetFolder)\$(CmtMetadataZipFileName)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

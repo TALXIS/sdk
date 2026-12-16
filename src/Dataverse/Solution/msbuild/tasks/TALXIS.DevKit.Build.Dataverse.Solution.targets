@@ -24,6 +24,13 @@
        If consumer (or another import) defines this target later, it will override this one. -->
   <Target Name="ApplyPluginVersionNumberInSolution" />
 
+  <!-- Plugin registrations are matched by "<dll file name>.data.xml"; rename shortened ones in the working copy first. -->
+  <Target Name="_AlignPluginAssemblyDataXmlFileNames"
+          BeforeTargets="AlignPluginAssemblyDataVersions;AlignWorkflowActivityAssemblyDataVersions;_PrepareSolutionContentBeforeProcessCds;ProcessCdsProjectReferencesOutputs"
+          DependsOnTargets="CopyCdsSolutionContent">
+    <AlignPluginAssemblyDataXmlFileNames WorkingDirectoryPath="$(SolutionPackagerMetadataWorkingDirectory)" />
+  </Target>
+
   <!-- Runs before ProcessCdsProjectReferencesOutputs; copies solution content and applies plugin version numbers. -->
   <Target Name="_PrepareSolutionContentBeforeProcessCds"
           BeforeTargets="ProcessCdsProjectReferencesOutputs"

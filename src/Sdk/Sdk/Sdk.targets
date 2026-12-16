@@ -44,6 +44,14 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Lives in the SDK, not the PdPackage props: package props are not imported during restore, where these apply. -->
+  <ItemDefinitionGroup Condition="'$(ProjectType)' == 'PDPackage'">
+    <ProjectReference>
+      <IncludeAssets>none</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
   <Target Name="ResolveGitBranch">
     <Exec Command="git rev-parse --abbrev-ref HEAD" ConsoleToMsBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
       <Output TaskParameter="ConsoleOutput" PropertyName="GitBranch" />
