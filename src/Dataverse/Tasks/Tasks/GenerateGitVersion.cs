@@ -108,6 +108,8 @@ public class GenerateGitVersion : Task
 
             Log.LogMessage($"The current branch '{currentBranch}' is enabled for automatic Git versioning (production={isProduction}).");
 
+            WarnIfShallowClone(gitInfo);
+
             var projects = new List<string> { ProjectPath };
             RetrieveAllProjectReferences(ProjectPath, projects);
             Log.LogMessage(MessageImportance.High, $"Got number of projects: {projects.Count}");
@@ -187,8 +189,8 @@ public class GenerateGitVersion : Task
         string lastCommitDate = GetLatestCommitDate(gitInfo);
         string filterSinceDate = lastCommitDate.Substring(0, 10);
 
-        // Retrieve and process commit hashes
-        string[] commits = ExecuteGitCommand(gitInfo, $"log --pretty=format:\"%H|||%ad|||%s\" --date=iso --since={filterSinceDate}T00:00 -- {projectPath}").Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        // First parent and committer date count a merged PR on its merge day, even when its commits are older
+        string[] commits = ExecuteGitCommand(gitInfo, $"log --first-parent --pretty=format:\"%H|||%cd|||%s\" --date=iso --since={filterSinceDate}T00:00 -- {projectPath}").Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
         int commitCountInMonth = ProcessCommits(commits, gitInfo, lastCommitDate);
 
@@ -251,9 +253,28 @@ public class GenerateGitVersion : Task
         return branch;
     }
 
+    private void WarnIfShallowClone(ProcessStartInfo gitInfo)
+    {
+        string output;
+        try
+        {
+            output = ExecuteGitCommand(gitInfo, "rev-parse --is-shallow-repository").Trim();
+        }
+        catch (Exception ex)
+        {
+            Log.LogMessage(MessageImportance.High, $"Could not check for a shallow clone: {ex.Message}");
+            return;
+        }
+
+        if (string.Equals(output, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.LogWarning("The repository is a shallow clone, so the same-day commit count and the version number can be wrong (two builds on the same day can get the same version). Check out the full history, e.g. fetch-depth: 0 in actions/checkout.");
+        }
+    }
+
     private string GetLatestCommitDate(ProcessStartInfo gitInfo)
     {
-        string commitDateCommand = "log -1 --pretty=format:\"%ad\" --date=iso-local";
+        string commitDateCommand = "log -1 --pretty=format:\"%cd\" --date=iso-local";
         string output = ExecuteGitCommand(gitInfo, commitDateCommand);
         return output.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)[0];
     }
