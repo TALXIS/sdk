@@ -187,8 +187,8 @@ public class GenerateGitVersion : Task
         string lastCommitDate = GetLatestCommitDate(gitInfo);
         string filterSinceDate = lastCommitDate.Substring(0, 10);
 
-        // Retrieve and process commit hashes
-        string[] commits = ExecuteGitCommand(gitInfo, $"log --pretty=format:\"%H|||%ad|||%s\" --date=iso --since={filterSinceDate}T00:00 -- {projectPath}").Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        // First parent and committer date count a merged PR on its merge day, even when its commits are older
+        string[] commits = ExecuteGitCommand(gitInfo, $"log --first-parent --pretty=format:\"%H|||%cd|||%s\" --date=iso --since={filterSinceDate}T00:00 -- {projectPath}").Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
         int commitCountInMonth = ProcessCommits(commits, gitInfo, lastCommitDate);
 
@@ -253,7 +253,7 @@ public class GenerateGitVersion : Task
 
     private string GetLatestCommitDate(ProcessStartInfo gitInfo)
     {
-        string commitDateCommand = "log -1 --pretty=format:\"%ad\" --date=iso-local";
+        string commitDateCommand = "log -1 --pretty=format:\"%cd\" --date=iso-local";
         string output = ExecuteGitCommand(gitInfo, commitDateCommand);
         return output.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)[0];
     }

@@ -82,7 +82,7 @@ The build number (Constraints 1–3) tells you which artifact is *newer*. But "n
 | `YY` | Last two digits of the latest commit year | `25` |
 | `MM` | Month of the latest commit (zero-padded) | `06` |
 | `DD` | Day of the latest commit (zero-padded) | `15` |
-| `CommitCount` | Same-day commit count, zero-padded to 3 digits (counts all referenced projects, resolved recursively via `ProjectReference`) | `003` |
+| `CommitCount` | Same-day commit count, zero-padded to 3 digits (counts all referenced projects, resolved recursively via `ProjectReference`; see [How commits are counted](#how-commits-are-counted)) | `003` |
 
 ### Tiers
 
@@ -291,6 +291,14 @@ Any branch not listed in `GitVersionNumberProductionBranches` or `GitVersionNumb
 ### Removing a project reference results in a lower version number on the same day
 
 If you change a solution with a referenced project on a given day, then remove a project reference on the same day, the second build's commit count can be lower, producing a lower version that fails to import. This is most likely on non-production branches; the workaround is to make a commit and rebuild the next day. To be improved in future.
+
+### How commits are counted
+
+Dates are committer dates, and only the branch's first-parent line is counted (`git log --first-parent`). A merged pull request counts once, on the day it was merged, whatever the dates of its own commits. That's the same for merge commits, squash merges and rebase merges, so a solution changed by a merge always gets a higher version than the build before it.
+
+### Shallow clones count wrong
+
+In a shallow clone (`fetch-depth: 1`, the `actions/checkout` default) the only commit looks like it touched every folder, so every project counts 1 on every build and two builds on the same day get the same version. Check out the full history (`fetch-depth: 0`) in pipelines that build versioned packages.
 
 ### Over 999 commits per day
 
