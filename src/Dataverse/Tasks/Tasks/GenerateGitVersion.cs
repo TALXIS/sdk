@@ -108,6 +108,8 @@ public class GenerateGitVersion : Task
 
             Log.LogMessage($"The current branch '{currentBranch}' is enabled for automatic Git versioning (production={isProduction}).");
 
+            WarnIfShallowClone(gitInfo);
+
             var projects = new List<string> { ProjectPath };
             RetrieveAllProjectReferences(ProjectPath, projects);
             Log.LogMessage(MessageImportance.High, $"Got number of projects: {projects.Count}");
@@ -249,6 +251,25 @@ public class GenerateGitVersion : Task
         Log.LogWarning("Could not determine branch name from git or CI environment variables.");
 
         return branch;
+    }
+
+    private void WarnIfShallowClone(ProcessStartInfo gitInfo)
+    {
+        string output;
+        try
+        {
+            output = ExecuteGitCommand(gitInfo, "rev-parse --is-shallow-repository").Trim();
+        }
+        catch (Exception ex)
+        {
+            Log.LogMessage(MessageImportance.High, $"Could not check for a shallow clone: {ex.Message}");
+            return;
+        }
+
+        if (string.Equals(output, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.LogWarning("The repository is a shallow clone, so the same-day commit count and the version number can be wrong (two builds on the same day can get the same version). Check out the full history, e.g. fetch-depth: 0 in actions/checkout.");
+        }
     }
 
     private string GetLatestCommitDate(ProcessStartInfo gitInfo)

@@ -26,13 +26,16 @@ namespace TALXIS.DevKit.Build.Dataverse.Tasks.Tests
             Commit("SolutionA/a.txt", "initial A", Day1, Day1);
         }
 
-        public void Dispose()
+        public void Dispose() => DeleteDirectory(_root);
+
+        private static void DeleteDirectory(string path)
         {
-            foreach (var file in Directory.GetFiles(_root, "*", SearchOption.AllDirectories))
+            if (!Directory.Exists(path)) return;
+            foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
             {
                 File.SetAttributes(file, FileAttributes.Normal);
             }
-            Directory.Delete(_root, true);
+            Directory.Delete(path, true);
         }
 
         [Fact]
@@ -74,14 +77,34 @@ namespace TALXIS.DevKit.Build.Dataverse.Tasks.Tests
             Assert.Equal("1.0.2610.2001", VersionOf("SolutionA"));
         }
 
-        private string VersionOf(string project)
+        [Fact]
+        public void Shallow_clone_gets_a_warning_and_a_full_clone_does_not()
+        {
+            Commit("SolutionA/fix.txt", "fix A", Day2Morning, Day2Morning);
+            var shallow = _root + "-shallow";
+            Git(null, "clone", "--depth", "1", new Uri(_root).AbsoluteUri, shallow);
+            try
+            {
+                VersionOf("SolutionA");
+                Assert.DoesNotContain(_engine.Warnings, w => w.Contains("shallow clone"));
+
+                VersionOf("SolutionA", shallow);
+                Assert.Contains(_engine.Warnings, w => w.Contains("shallow clone"));
+            }
+            finally
+            {
+                DeleteDirectory(shallow);
+            }
+        }
+
+        private string VersionOf(string project, string root = null)
         {
             var task = new GenerateGitVersion
             {
                 BuildEngine = _engine,
                 VersionMajor = 1,
                 VersionMinor = 0,
-                ProjectPath = Path.Combine(_root, project) + Path.DirectorySeparatorChar,
+                ProjectPath = Path.Combine(root ?? _root, project) + Path.DirectorySeparatorChar,
                 ProjectFileName = project + ".cdsproj",
                 Version = "1.0.0.0",
                 GitVersionNumberProductionBranches = "master",

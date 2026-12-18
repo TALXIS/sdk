@@ -298,7 +298,7 @@ Dates are committer dates, and only the branch's first-parent line is counted (`
 
 ### Shallow clones count wrong
 
-In a shallow clone (`fetch-depth: 1`, the `actions/checkout` default) the only commit looks like it touched every folder, so every project counts 1 on every build and two builds on the same day get the same version. Check out the full history (`fetch-depth: 0`) in pipelines that build versioned packages.
+In a shallow clone (`fetch-depth: 1`, the `actions/checkout` default) the only commit looks like it touched every folder, so every project counts 1 on every build and two builds on the same day get the same version. The build warns when it versions a shallow clone. Check out the full history (`fetch-depth: 0`) in pipelines that build versioned packages.
 
 ### Over 999 commits per day
 
