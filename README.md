@@ -97,7 +97,7 @@ With Azure Pipelines:
 
 ## Collaboration
 
-See [Developing](/docs/Developing.md) for local building, debugging, and attaching to MSBuild.
+Read the [Design](docs/design/README.md) before you open a pull request. See [Developing](/docs/Developing.md) for local building, debugging, and attaching to MSBuild.
 
 ### Working with all three repos locally
 
